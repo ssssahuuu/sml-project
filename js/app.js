@@ -27,11 +27,35 @@ document.addEventListener('DOMContentLoaded', () => {
 
 function initLogin() {
   console.log('[init] login page');
-  // Example: handle simple demo login
   const form = document.querySelector('form');
-  if (!form) return;
+  const captchaTextEl = document.getElementById('captcha-text');
+
+  if (!form || !captchaTextEl) return;
+
+  // Generate and display CAPTCHA
+  const captcha = generateCaptcha();
+  captchaTextEl.textContent = captcha;
+  // Store captcha for validation, using sessionStorage to keep it specific to this tab/session
+  sessionStorage.setItem('captcha', captcha);
+
+  // Example: handle simple demo login
   form.addEventListener('submit', (e) => {
     e.preventDefault();
+
+    const enteredCaptcha = document.getElementById('captcha').value;
+    const storedCaptcha = sessionStorage.getItem('captcha');
+
+    if (enteredCaptcha !== storedCaptcha) {
+      alert('CAPTCHA does not match. Please try again.');
+      // Regenerate and display a new CAPTCHA
+      const newCaptcha = generateCaptcha();
+      captchaTextEl.textContent = newCaptcha;
+      sessionStorage.setItem('captcha', newCaptcha);
+      // Clear the input field
+      document.getElementById('captcha').value = '';
+      return;
+    }
+
     const email = document.getElementById('email-address')?.value || '';
     localStorage.setItem('sml_user', JSON.stringify({ email, createdAt: new Date().toISOString() }));
     window.location.href = 'dashboard_screen.html';
@@ -186,4 +210,13 @@ function initDashboard() {
 /* helpers */
 function escapeHtml(s = '') {
   return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function generateCaptcha() {
+  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+  let result = '';
+  for (let i = 0; i < 6; i++) {
+    result += chars.charAt(Math.floor(Math.random() * chars.length));
+  }
+  return result;
 }
